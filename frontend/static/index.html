@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoDev — Reviewed AI Code Changes (PS08)</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-badge">PS08</span>
+            <div>
+                <h1>AutoDev</h1>
+                <p>Reviewed AI Code Changes · Bounded Patches · Manual Approval Gate</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div id="kill-switch-pill" class="kill-pill inactive">
+                <span class="dot"></span>
+                <span id="kill-switch-label">Kill Switch: OFF</span>
+            </div>
+            <button id="global-kill-btn" class="btn btn-danger hidden" type="button">Activate Global Kill Switch</button>
+            <div id="user-badge" class="user-badge hidden">
+                <span id="user-name"></span>
+                <span id="user-role" class="role-chip"></span>
+                <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Sign out</button>
+            </div>
+        </div>
+    </header>
+
+    <div id="kill-banner" class="kill-banner hidden"></div>
+
+    <main id="auth-view" class="auth-container">
+        <section class="card auth-card">
+            <h2>Sign in to AutoDev</h2>
+            <p class="muted">Role-based access control: <strong>OWNER</strong> runs tasks, <strong>REVIEWER</strong> approves Draft PRs, <strong>ADMIN</strong> manages users and global kill switch.</p>
+            <form id="login-form" class="stack">
+                <label>
+                    <span>Username</span>
+                    <input id="login-username" type="text" required placeholder="owner | reviewer | admin">
+                </label>
+                <label>
+                    <span>Password</span>
+                    <input id="login-password" type="password" required placeholder="••••••••">
+                </label>
+                <button class="btn btn-primary" type="submit">Sign In</button>
+                <p id="auth-error" class="error-text hidden"></p>
+            </form>
+            <div class="quick-logins">
+                <span class="muted">Demo quick sign-in:</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-demo-user="owner" data-demo-pass="owner123">Owner</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-demo-user="reviewer" data-demo-pass="reviewer123">Reviewer</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-demo-user="admin" data-demo-pass="admin123">Admin</button>
+            </div>
+        </section>
+    </main>
+
+    <main id="dashboard-view" class="dashboard hidden">
+        <section class="grid-top">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Projects & Guardrails</h2>
+                    <button id="toggle-new-project-btn" class="btn btn-ghost btn-sm owner-only" type="button">+ New Project</button>
+                </div>
+                <div class="project-bar">
+                    <select id="project-select"></select>
+                    <button id="project-kill-btn" class="btn btn-outline-danger btn-sm owner-only" type="button">Pause Project</button>
+                </div>
+                <div id="project-meta" class="meta-grid"></div>
+
+                <form id="new-project-form" class="stack subform hidden">
+                    <h3>Register Repository</h3>
+                    <div class="row-2">
+                        <input id="proj-name" placeholder="Project Name" required>
+                        <input id="proj-local-path" placeholder="Local path or builtin:demo-repo" value="builtin:demo-repo" required>
+                    </div>
+                    <div class="row-2">
+                        <input id="proj-owner" placeholder="GitHub Owner" required>
+                        <input id="proj-repo" placeholder="GitHub Repo" required>
+                    </div>
+                    <div class="row-3">
+                        <input id="proj-max-files" type="number" min="1" max="50" value="5" title="Max files per patch">
+                        <input id="proj-max-lines" type="number" min="10" max="2000" value="250" title="Max diff lines">
+                        <input id="proj-timeout" type="number" min="5" max="600" value="60" title="Command timeout (s)">
+                    </div>
+                    <button class="btn btn-primary btn-sm" type="submit">Create Project</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>tasks.json Validator & Importer</h2>
+                    <button id="load-sample-tasks-btn" class="btn btn-ghost btn-sm owner-only" type="button">Load Sample Manifest</button>
+                </div>
+                <textarea id="tasks-json-input" rows="8" placeholder="Paste tasks.json manifest here to validate schema, check prerequisite cycles, and import..."></textarea>
+                <div class="actions-row">
+                    <button id="validate-tasks-btn" class="btn btn-ghost owner-only" type="button">Validate Schema & Order</button>
+                    <button id="import-tasks-btn" class="btn btn-primary owner-only" type="button">Import Tasks</button>
+                </div>
+                <div id="validation-result" class="validation-box hidden"></div>
+            </div>
+        </section>
+
+        <section class="grid-main">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Priority & Prerequisite Queue</h2>
+                    <button id="run-next-btn" class="btn btn-primary btn-sm owner-only" type="button">Run Next Eligible Task</button>
+                </div>
+                <div id="task-list" class="task-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>Run Inspector & Live SSE Console</h2>
+                    <div id="run-header-actions" class="actions-row"></div>
+                </div>
+                <div id="run-summary" class="run-summary muted">Select a run or trigger a task to inspect live logs, unified diff, test output, and Draft PR approval.</div>
+
+                <div id="approval-panel" class="approval-panel hidden">
+                    <div class="approval-title">Manual Approval Gate — Ready for Review</div>
+                    <input id="approval-comment" type="text" placeholder="Optional review comment before creating Draft PR...">
+                    <div class="actions-row">
+                        <button id="approve-run-btn" class="btn btn-success" type="button">Approve & Create Draft PR</button>
+                        <button id="reject-run-btn" class="btn btn-danger" type="button">Reject Changes</button>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" data-tab="logs" type="button">Live SSE & Orchestrator Logs</button>
+                    <button class="tab" data-tab="tests" type="button">Maven Test Output</button>
+                    <button class="tab" data-tab="diff" type="button">Bounded Unified Diff</button>
+                </div>
+                <pre id="tab-logs" class="terminal"></pre>
+                <pre id="tab-tests" class="terminal hidden"></pre>
+                <div id="tab-diff" class="diff-viewer hidden"></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2>Run History</h2>
+                <button id="refresh-runs-btn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Run</th>
+                            <th>Task</th>
+                            <th>Mode</th>
+                            <th>Status</th>
+                            <th>Patch</th>
+                            <th>Tests</th>
+                            <th>Draft PR</th>
+                            <th>Triggered By</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="run-history-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/sse.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
