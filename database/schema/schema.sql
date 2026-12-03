@@ -1,0 +1,11 @@
+-- Canonical Reference Schema for AutoDev (PS08)
+-- Keep synchronized with database/migrations/V1__init_schema.sql
+
+-- Core entities:
+-- 1. users         (authentication/ RBAC: OWNER, REVIEWER, ADMIN)
+-- 2. projects      (owned repositories, patch bounds, command timeout, project kill switch)
+-- 3. tasks         (validated tasks.json entries with priority, prerequisites, content hash)
+-- 4. runs          (isolated execution history, dry-run flag, test logs, PR metadata)
+-- 5. patches       (bounded structured hunks + unified diff)
+-- 6. approvals     (manual reviewer sign-off / rejection audit trail)
+-- 7. kill_switches (global emergency kill switch state)
