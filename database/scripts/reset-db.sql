@@ -1,0 +1,9 @@
+-- Reset Script (Truncates operational tables while preserving schema)
+-- Intended for local development reset only.
+
+TRUNCATE TABLE approvals RESTART IDENTITY CASCADE;
+TRUNCATE TABLE patches RESTART IDENTITY CASCADE;
+TRUNCATE TABLE runs RESTART IDENTITY CASCADE;
+TRUNCATE TABLE tasks RESTART IDENTITY CASCADE;
+TRUNCATE TABLE projects RESTART IDENTITY CASCADE;
+TRUNCATE TABLE kill_switches RESTART IDENTITY CASCADE;

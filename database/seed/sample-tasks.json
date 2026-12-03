@@ -1,0 +1,76 @@
+{
+  "project": "calculator-service",
+  "version": "1.0",
+  "tasks": [
+    {
+      "id": "TASK-101",
+      "title": "Add percentage calculation helper to CalculatorService",
+      "description": "Implement percentage(double value, double percent) method and unit tests in CalculatorService.",
+      "priority": 1,
+      "prerequisites": [],
+      "targetFiles": [
+        "src/main/java/com/demo/calc/CalculatorService.java",
+        "src/test/java/com/demo/calc/CalculatorServiceTest.java"
+      ],
+      "changeType": "ADD_METHOD",
+      "changes": [
+        {
+          "file": "src/main/java/com/demo/calc/CalculatorService.java",
+          "operation": "INSERT_BEFORE",
+          "anchor": "    // AUTODEV_EXTENSION_POINT",
+          "content": "    public double percentage(double value, double percent) {\n        if (percent < 0) {\n            throw new IllegalArgumentException(\"Percent cannot be negative\");\n        }\n        return (value * percent) / 100.0;\n    }\n"
+        },
+        {
+          "file": "src/test/java/com/demo/calc/CalculatorServiceTest.java",
+          "operation": "INSERT_BEFORE",
+          "anchor": "    // AUTODEV_TEST_EXTENSION_POINT",
+          "content": "    @Test\n    void percentageCalculatesCorrectly() {\n        assertEquals(25.0, service.percentage(200.0, 12.5), 0.0001);\n    }\n"
+        }
+      ]
+    },
+    {
+      "id": "TASK-102",
+      "title": "Add discount price helper using percentage",
+      "description": "Implement applyDiscount(double price, double discountPercent) building on percentage().",
+      "priority": 2,
+      "prerequisites": ["TASK-101"],
+      "targetFiles": [
+        "src/main/java/com/demo/calc/CalculatorService.java",
+        "src/test/java/com/demo/calc/CalculatorServiceTest.java"
+      ],
+      "changeType": "ADD_METHOD",
+      "changes": [
+        {
+          "file": "src/main/java/com/demo/calc/CalculatorService.java",
+          "operation": "INSERT_BEFORE",
+          "anchor": "    // AUTODEV_EXTENSION_POINT",
+          "content": "    public double applyDiscount(double price, double discountPercent) {\n        if (discountPercent > 100.0) {\n            throw new IllegalArgumentException(\"Discount cannot exceed 100%\");\n        }\n        return price - percentage(price, discountPercent);\n    }\n"
+        },
+        {
+          "file": "src/test/java/com/demo/calc/CalculatorServiceTest.java",
+          "operation": "INSERT_BEFORE",
+          "anchor": "    // AUTODEV_TEST_EXTENSION_POINT",
+          "content": "    @Test\n    void applyDiscountSubtractsPercentage() {\n        assertEquals(80.0, service.applyDiscount(100.0, 20.0), 0.0001);\n    }\n"
+        }
+      ]
+    },
+    {
+      "id": "TASK-103",
+      "title": "Update README with CalculatorService capabilities",
+      "description": "Document the percentage and discount helpers in the demo repository README.",
+      "priority": 3,
+      "prerequisites": ["TASK-102"],
+      "targetFiles": [
+        "README.md"
+      ],
+      "changeType": "UPDATE_DOCS",
+      "changes": [
+        {
+          "file": "README.md",
+          "operation": "APPEND",
+          "content": "\n- Added `percentage(value, percent)` and `applyDiscount(price, discountPercent)` helpers.\n"
+        }
+      ]
+    }
+  ]
+}
