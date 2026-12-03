@@ -1,0 +1,26 @@
+# Maven / Build outputs
+**/target/
+*.jar
+*.war
+*.ear
+
+# Logs & local environment
+*.log
+.env
+.env.*
+
+# IDEs & OS files
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+.DS_Store
+Thumbs.db
+
+# Gravitas local session state (if present)
+.gravitas/
